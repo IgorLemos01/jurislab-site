@@ -3,8 +3,18 @@ const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 
-const FILE = path.resolve(__dirname, '..', process.argv[2] || 'index.html');
-const URL = 'file://' + FILE;
+const http = require('http');
+const ROOT = path.resolve(__dirname, '..');
+const FILE = path.resolve(ROOT, process.argv[2] || 'index.html');
+// Servidor local: fontes próprias exigem http (o navegador bloqueia file://)
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
+  fs.createReadStream(p).pipe(res);
+}).listen(0);
+let URL;
 const WA_URL = 'https://wa.me/5579991227741?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20conhecer%20a%20JurisLab.';
 const IDS = ['topo', 'dor', 'solucao', 'um-dia', 'equipe', 'diferenciais', 'volume',
   'como-funciona', 'fundador', 'para-quem', 'faq', 'cta-final'];
@@ -15,6 +25,8 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
 
 (async () => {
   if (!fs.existsSync(FILE)) { console.error('FAIL: arquivo inexistente ' + FILE); process.exit(1); }
+  await new Promise(r => server.listening ? r() : server.once('listening', r));
+  URL = `http://127.0.0.1:${server.address().port}/${path.relative(ROOT, FILE)}`;
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch();
 
@@ -105,6 +117,41 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
       check(/Aguardando sua revisão/.test(status), 'hero: status final não é "Aguardando sua revisão": ' + status);
       const itemsOpacity = await page.$$eval('.mock-item', els => els.map(e => getComputedStyle(e).opacity));
       check(itemsOpacity.length === 4 && itemsOpacity.every(o => o === '1'), 'hero: itens do agente não ficaram visíveis');
+      // Identidade da logo: Poppins, laranja #F15612, azul-marinho #141B2B, favicon com o símbolo JL
+      const brand = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const cs = getComputedStyle(document.body);
+        const css = [...document.styleSheets].map(sh => { try { return [...sh.cssRules].map(r => r.cssText).join(' '); } catch (e) { return ''; } }).join(' ');
+        const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+        const apple = document.querySelector('link[rel="apple-touch-icon"]');
+        return {
+          family: cs.fontFamily,
+          loaded: document.fonts.check('700 32px Poppins') && document.fonts.check('400 16px Poppins') && document.fonts.check('500 16px Poppins'),
+          googleFonts: !!document.querySelector('link[href*="fonts.googleapis"]'),
+          oldFonts: /Playfair|"Inter"|Inter,/.test(css),
+          heroBg: getComputedStyle(document.querySelector('.hero')).backgroundColor,
+          icon: icon && icon.getAttribute('href'), apple: apple && apple.getAttribute('href'),
+          italic: [...document.querySelectorAll('em')].filter(e => getComputedStyle(e).fontStyle !== 'normal').length,
+          caps: [...document.querySelectorAll('.eyebrow')].filter(e => getComputedStyle(e).textTransform === 'uppercase').length,
+          logoPaths: document.querySelectorAll('#i-logo path').length,
+        };
+      });
+      check(/^"?Poppins/.test(brand.family), 'fonte do corpo não é Poppins: ' + brand.family);
+      check(brand.loaded, 'Poppins (400, 500, 700) não carregou');
+      check(!brand.googleFonts && !brand.oldFonts, 'ainda há Playfair/Inter ou Google Fonts');
+      check(brand.heroBg === 'rgb(241, 86, 18)', 'hero não está no laranja da logo: ' + brand.heroBg);
+      check(brand.icon && fs.existsSync(path.resolve(path.dirname(FILE), brand.icon)) || /^data:/.test(brand.icon || ''), 'favicon SVG ausente: ' + brand.icon);
+      check(!!brand.apple, 'apple-touch-icon ausente');
+      check(brand.italic === 0, 'itálico sintético (a fonte enviada não tem itálico)');
+      check(brand.caps === 0, 'rótulos em caixa alta espaçada (cara de template)');
+      check(brand.logoPaths === 2, 'símbolo da logo deveria ter as duas formas, J e L');
+      const heroContrast = await page.evaluate(() => {
+        const lum = c => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+        const bg = getComputedStyle(document.querySelector('.hero')).backgroundColor;
+        return { sub: ratio(getComputedStyle(document.querySelector('.hero-sub')).color, bg), trust: ratio(getComputedStyle(document.querySelector('.trust')).color, bg), badge: ratio(getComputedStyle(document.querySelector('.badge')).color, bg) };
+      });
+      check(heroContrast.sub >= 4.5 && heroContrast.trust >= 4.5 && heroContrast.badge >= 4.5, 'contraste no hero laranja: ' + JSON.stringify(heroContrast));
       const dashLine = await page.evaluate(() => getComputedStyle(document.querySelector('.eyebrow'), '::before').content);
       check(dashLine === 'none' || dashLine === 'normal', 'eyebrow ainda desenha um traço antes do texto');
     }
@@ -112,7 +159,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
     if (width === 1440) {
       check(await page.$eval('#equipe .section-head', e => getComputedStyle(e).position) === 'sticky', '[1440px] cabeçalho dos agentes deveria ser sticky');
       const h1Size = await page.$eval('#topo h1', e => parseFloat(getComputedStyle(e).fontSize));
-      check(h1Size >= 110, `[1440px] título do hero pequeno demais para a nova direção: ${h1Size}px`);
+      check(h1Size >= 80, `[1440px] título do hero pequeno demais: ${h1Size}px`);
       check(await page.$eval('#um-dia .timeline li', e => getComputedStyle(e).position) === 'sticky', '[1440px] linha do tempo deveria empilhar (sticky)');
       check(await page.$('.marquee') !== null, 'faixa de áreas (marquee) ausente');
       check(await page.$('.footer-mark') !== null, 'assinatura grande no rodapé ausente');
@@ -159,6 +206,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
   await rctx.close();
   await browser.close();
 
+  server.close();
   if (failures.length) { console.log('FAIL\n- ' + failures.join('\n- ')); process.exit(1); }
   console.log('PASS: todas as verificações');
 })();
