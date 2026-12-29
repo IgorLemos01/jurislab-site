@@ -299,10 +299,40 @@ em { font-style: normal; color: var(--orange); }
 
 /* Pilares */
 .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 56px); }
-.pillar { padding-top: 28px; border-top: 1px solid rgba(241, 86, 18, .35); }
-.pillar-mk { width: 46px; height: 46px; margin-bottom: 26px; background: var(--orange); clip-path: polygon(0 0, 40% 0, 40% 70%, 100% 70%, 100% 100%, 0 100%); }
-.pillar:nth-child(2) .pillar-mk { background: #fff; }
-.pillar:nth-child(3) .pillar-mk { background: var(--orange-soft); }
+.pillar { position: relative; }
+/* Trilho que liga as três frentes: o laranja avança conforme a rolagem */
+.pillar-head { position: relative; height: 64px; margin-bottom: 22px; display: flex; align-items: center; }
+.pillar:not(:last-child) .pillar-head::before,
+.pillar:not(:last-child) .pillar-head::after {
+  content: ""; position: absolute; left: 76px; right: calc(-1 * clamp(28px, 4vw, 56px) + 12px); top: 50%; height: 2px; margin-top: -1px;
+}
+.pillar:not(:last-child) .pillar-head::before { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .16) 0 6px, transparent 6px 12px); }
+.pillar:not(:last-child) .pillar-head::after { background: var(--orange); transform-origin: left; }
+/* O quadro do ícone tem o corte diagonal do pé do L da logo */
+.pillar-glyph {
+  position: relative; display: grid; place-items: center; width: 64px; height: 64px;
+  background: var(--navy-2); color: var(--orange);
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+  transition: background-color 260ms var(--ease-out), color 260ms var(--ease-out), transform 260ms var(--ease-out);
+}
+.pillar-glyph::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--orange); clip-path: polygon(100% 58%, 100% 68%, 68% 100%, 58% 100%);
+}
+.pillar-glyph svg { width: 28px; height: 28px; }
+.pillar-phase { display: block; font-size: .85rem; font-weight: 500; color: var(--orange-soft); margin-bottom: 8px; }
+@media (hover: hover) and (pointer: fine) {
+  .pillar:hover .pillar-glyph { background: var(--orange); color: var(--navy); transform: translateY(-3px); }
+  .pillar:hover .pillar-glyph::after { background: #fff; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pillar:not(:last-child) .pillar-head::after {
+      animation: rail-fill linear both; animation-timeline: view(); animation-range: entry 60% cover 45%;
+    }
+    @keyframes rail-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}
 .pillar h3 { font-size: 1.3rem; }
 .pillar p { color: var(--on-dark-soft); margin: 0; }
 
@@ -552,6 +582,10 @@ footer a:hover { color: var(--gold-soft); }
   .badge { font-size: .78rem; padding: 6px 12px 6px 10px; }
   .container { padding: 0 20px; }
   .pillars, .features, .steps, .fit, .pain-list { grid-template-columns: 1fr; }
+  .pillar:not(:last-child) .pillar-head::before, .pillar:not(:last-child) .pillar-head::after { display: none; }
+  .pillar { padding-left: 84px; min-height: 64px; }
+  .pillar-head { position: absolute; left: 0; top: 0; margin: 0; }
+  .pillar:not(:last-child)::after { content: ""; position: absolute; left: 31px; top: 76px; bottom: calc(-1 * clamp(28px, 4vw, 56px) + 12px); width: 2px; background: linear-gradient(var(--orange), rgba(241, 86, 18, .15)); }
   .feature:first-child, .feature:last-child { grid-column: auto; }
   .feature:first-child { padding: 32px 26px; min-height: 0; }
   .feature:first-child h3 { margin-top: 28px; }
