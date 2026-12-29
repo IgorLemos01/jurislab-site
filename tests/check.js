@@ -99,6 +99,7 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
       check(await page.$eval('#equipe .section-head', e => getComputedStyle(e).position) !== 'sticky', '[390px] cabeçalho dos agentes não deveria ser sticky no celular');
       check(await page.$eval('.pain', e => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'dores ainda em cartões brancos');
       // Demonstração do hero termina no estado final
+      await page.$eval('.mock', e => e.scrollIntoView({ block: 'center' }));
       await page.waitForTimeout(2600);
       const status = await page.$eval('.mock-status', e => e.textContent).catch(() => '');
       check(/Aguardando sua revisão/.test(status), 'hero: status final não é "Aguardando sua revisão": ' + status);
@@ -110,6 +111,11 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
 
     if (width === 1440) {
       check(await page.$eval('#equipe .section-head', e => getComputedStyle(e).position) === 'sticky', '[1440px] cabeçalho dos agentes deveria ser sticky');
+      const h1Size = await page.$eval('#topo h1', e => parseFloat(getComputedStyle(e).fontSize));
+      check(h1Size >= 110, `[1440px] título do hero pequeno demais para a nova direção: ${h1Size}px`);
+      check(await page.$eval('#um-dia .timeline li', e => getComputedStyle(e).position) === 'sticky', '[1440px] linha do tempo deveria empilhar (sticky)');
+      check(await page.$('.marquee') !== null, 'faixa de áreas (marquee) ausente');
+      check(await page.$('.footer-mark') !== null, 'assinatura grande no rodapé ausente');
       const [w1, w2] = await page.$$eval('.features > *', els => els.slice(0, 2).map(e => e.getBoundingClientRect().width));
       check(w1 > w2 * 1.5, '[1440px] primeiro diferencial deveria ocupar célula dupla');
     }
@@ -144,6 +150,8 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
   const rctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
   const rp = await rctx.newPage();
   await rp.goto(URL); await rp.waitForTimeout(150);
+  const marqueeAnim = await rp.$eval('.marquee-track', e => getComputedStyle(e).animationName).catch(() => 'none');
+  check(marqueeAnim === 'none', 'movimento reduzido: faixa de áreas ainda se move');
   const moved = await rp.$$eval('.reveal, .mock-item', els => els.filter(e => getComputedStyle(e).transform !== 'none').length);
   check(moved === 0, `movimento reduzido: ${moved} elementos ainda deslocados`);
   const rstatus = await rp.$eval('.mock-status', e => e.textContent).catch(() => '');

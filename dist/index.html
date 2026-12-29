@@ -165,47 +165,71 @@ em { font-style: italic; color: var(--gold); }
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
 
-/* Hero */
+/* Hero: composição editorial em tela cheia */
 .hero {
   position: relative;
   background:
-    radial-gradient(1000px 560px at 88% 0%, rgba(46, 196, 182, .14), transparent 62%),
-    radial-gradient(800px 560px at 0% 100%, rgba(201, 164, 92, .13), transparent 60%),
+    radial-gradient(1200px 700px at 80% -10%, rgba(46, 196, 182, .16), transparent 60%),
+    radial-gradient(900px 600px at -10% 40%, rgba(201, 164, 92, .14), transparent 60%),
     var(--navy);
   color: var(--on-dark);
-  padding: calc(72px + clamp(56px, 9vw, 120px)) 0 clamp(80px, 10vw, 136px);
+  padding: calc(72px + clamp(48px, 8vw, 110px)) 0 0;
   overflow: hidden;
 }
-.hero::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(201, 164, 92, .55), transparent);
+.hero h1 { color: #fff; }
+.hero-title {
+  font-size: clamp(2.9rem, 8.2vw, 7.6rem); line-height: .94; letter-spacing: -.04em;
+  margin: 0 0 clamp(36px, 5vw, 64px); text-wrap: initial;
 }
-.hero h1 { color: #fff; margin-bottom: .42em; }
-.hero h1 em { font-weight: 600; }
-.hero-grid { display: grid; grid-template-columns: 1.3fr .9fr; gap: clamp(40px, 5vw, 72px); align-items: center; }
-.hero-sub { font-size: clamp(1.06rem, 1.5vw, 1.2rem); color: var(--on-dark-soft); max-width: 560px; }
+.hero-title .line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+.hero-title .line > span { display: inline-block; }
+.hero-title .line + .line { padding-left: clamp(0px, 6vw, 96px); }
+.hero-title em { font-weight: 600; letter-spacing: -.03em; }
+.hero-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: start; padding-top: clamp(24px, 3vw, 36px); border-top: 1px solid var(--line-dark); }
+.hero-sub { font-size: clamp(1.06rem, 1.5vw, 1.25rem); color: var(--on-dark-soft); max-width: 560px; margin: 0; }
 .hero-sub strong { color: #fff; font-weight: 600; }
 .badge {
   display: inline-flex; align-items: center; gap: 10px;
   padding: 7px 15px 7px 12px; border-radius: 999px;
   border: 1px solid rgba(201, 164, 92, .34); background: rgba(201, 164, 92, .07);
-  color: var(--gold-soft); font-size: .84rem; font-weight: 500; margin-bottom: 30px;
+  color: var(--gold-soft); font-size: .84rem; font-weight: 500; margin-bottom: clamp(28px, 4vw, 44px);
 }
 .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(46, 196, 182, .16); }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 34px 0 34px; }
-.trust { display: flex; flex-wrap: wrap; gap: 12px 26px; list-style: none; padding: 22px 0 0; margin: 0; font-size: .88rem; color: var(--on-dark-soft); border-top: 1px solid var(--line-dark); max-width: 600px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 22px; }
+.trust { display: flex; flex-wrap: wrap; gap: 10px 24px; list-style: none; padding: 0; margin: 0; font-size: .86rem; color: var(--on-dark-soft); }
 .trust li { display: inline-flex; align-items: center; gap: 8px; }
 .trust svg { width: 17px; height: 17px; color: var(--gold); }
 
-/* Entrada do hero: líder primeiro, apoio em onda (100 a 150ms, momento único) */
-.reveal-on .hero-copy > * { animation: rise 750ms var(--ease-out) both; }
-.reveal-on .hero-copy > .badge { animation-name: fade; animation-duration: 500ms; }
-.reveal-on .hero-copy > h1 { animation-delay: 60ms; }
-.reveal-on .hero-copy > .hero-sub { animation-delay: 190ms; }
-.reveal-on .hero-copy > .cta-row { animation-delay: 290ms; }
-.reveal-on .hero-copy > .trust { animation-name: fade; animation-delay: 380ms; }
+/* Palco do produto: o cartão sobe e se endireita ao rolar */
+.hero-stage { margin-top: clamp(48px, 6vw, 80px); perspective: 1600px; position: relative; }
+.hero-stage::before {
+  content: ""; position: absolute; left: 10%; right: 10%; top: 12%; bottom: -10%; z-index: 0;
+  background: radial-gradient(closest-side, rgba(201, 164, 92, .28), transparent); filter: blur(40px); pointer-events: none;
+}
+.hero-stage .mock { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; border-radius: 24px 24px 0 0; border-bottom: 0; transform-origin: 50% 0; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-stage .mock { animation: stage-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+  }
+}
+@keyframes stage-in { from { transform: rotateX(18deg) scale(.9); } to { transform: none; } }
+
+/* Entrada do título: cada linha sobe por trás de uma máscara */
+.reveal-on .hero-title .line > span { animation: line-up 1000ms var(--ease-out) both; }
+.reveal-on .hero-title .line + .line > span { animation-delay: 110ms; }
+.reveal-on .hero .badge { animation: fade 600ms ease both; }
+.reveal-on .hero-row { animation: rise 900ms var(--ease-out) 320ms both; }
+@keyframes line-up { from { transform: translateY(105%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes fade { from { opacity: 0; } }
+
+/* Faixa de áreas */
+.marquee { background: var(--ivory); color: var(--navy); border-bottom: 1px solid var(--line-light); overflow: hidden; padding: 26px 0; }
+.marquee-track { display: flex; align-items: center; gap: 36px; width: max-content; animation: marquee 48s linear infinite; }
+.marquee span { font: italic 600 clamp(1.5rem, 3vw, 2.4rem)/1 var(--serif); letter-spacing: -.02em; white-space: nowrap; }
+.marquee i { width: 10px; height: 10px; flex: none; background: var(--gold); transform: rotate(45deg); }
+@keyframes marquee { to { transform: translateX(calc(-50% - 18px)); } }
+@media (hover: hover) and (pointer: fine) { .marquee:hover .marquee-track { animation-play-state: paused; } }
 
 /* Cartão do agente */
 .mock {
@@ -259,6 +283,11 @@ em { font-style: italic; color: var(--gold); }
   font: italic 600 clamp(1.7rem, 3.6vw, 2.7rem)/1.2 var(--serif); letter-spacing: -.015em; color: var(--navy);
 }
 .pain-close em { color: #A8833A; display: block; }
+.pain-close { font-size: clamp(2rem, 5.4vw, 4.6rem); line-height: 1.05; max-width: 1100px; letter-spacing: -.03em; }
+/* Palavras que acendem com a rolagem (onde houver suporte) */
+.words-on .pain-close { view-timeline: --close block; }
+.words-on .pain-close .w { animation: word-lit linear both; animation-timeline: --close; animation-range: cover calc(18% + var(--wi) * 2.2%) cover calc(30% + var(--wi) * 2.2%); }
+@keyframes word-lit { from { opacity: .14; } to { opacity: 1; } }
 
 /* Pilares */
 .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 56px); }
@@ -267,29 +296,26 @@ em { font-style: italic; color: var(--gold); }
 .pillar h3 { font-size: 1.3rem; }
 .pillar p { color: var(--on-dark-soft); margin: 0; }
 
-/* Linha do tempo */
-.timeline { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; position: relative; }
-.timeline::before, .timeline::after { content: ""; position: absolute; left: 31px; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; }
-.timeline::before { background: var(--line-light); }
-.timeline::after { background: linear-gradient(var(--gold), var(--teal)); transform-origin: top; }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .timeline::after { animation: track-fill linear both; animation-timeline: view(); animation-range: entry 15% cover 70%; }
-  }
+/* Linha do tempo: cartões que se empilham ao rolar */
+.timeline { list-style: none; margin: 0 auto; padding: 0; max-width: 980px; }
+.timeline li {
+  position: sticky; top: calc(104px + var(--i, 0) * 14px);
+  display: grid; grid-template-columns: 180px 1fr; gap: 32px; align-items: start;
+  margin-bottom: 28px; padding: 36px 40px; border-radius: 24px;
+  background: var(--paper); border: 1px solid var(--line-light);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, .6) inset, 0 30px 60px -40px rgba(11, 27, 51, .35);
 }
-@keyframes track-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.timeline li { display: grid; grid-template-columns: 64px 1fr; gap: 24px; padding-bottom: 22px; position: relative; }
-.timeline li:last-child { padding-bottom: 0; }
-.time {
-  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--ivory); color: var(--navy); font: 700 1.02rem/1 var(--serif);
-  border: 1px solid rgba(201, 164, 92, .7); box-shadow: 0 0 0 6px var(--ivory); position: relative; z-index: 1;
-}
-.tl-card { background: var(--paper); border: 1px solid var(--line-light); border-radius: var(--radius); padding: 22px 26px; box-shadow: 0 1px 2px rgba(11, 27, 51, .04), 0 18px 40px -30px rgba(11, 27, 51, .25); }
-.tl-card h3 { margin-bottom: .3em; }
-.tl-card p { margin: 0; color: var(--ink-soft); }
-.tl-card .tag { display: inline-block; font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #146E65; margin-bottom: 8px; }
-.center-cta { text-align: center; margin-top: 56px; }
+.timeline li:last-child { margin-bottom: 0; }
+.time { font: 700 clamp(3rem, 6vw, 4.6rem)/.9 var(--serif); letter-spacing: -.04em; color: var(--navy); font-variant-numeric: lining-nums tabular-nums; }
+.tl-card h3 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem)/1.15 var(--serif); letter-spacing: -.02em; margin-bottom: .4em; }
+.tl-card p { margin: 0; color: var(--ink-soft); font-size: 1.05rem; max-width: 58ch; }
+.tl-card .tag { display: inline-block; font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #146E65; margin-bottom: 12px; }
+.timeline li:nth-child(odd) { background: #FBFAF6; }
+.timeline li:last-child { background: var(--navy); border-color: transparent; }
+.timeline li:last-child .time, .timeline li:last-child h3 { color: #fff; }
+.timeline li:last-child p { color: var(--on-dark-soft); }
+.timeline li:last-child .tag { color: var(--teal); }
+.center-cta { text-align: center; margin-top: 64px; }
 
 /* Agentes: cabeçalho fixo e lista */
 .equipe-grid { display: grid; grid-template-columns: .92fr 1.08fr; gap: clamp(40px, 7vw, 104px); align-items: start; }
@@ -331,6 +357,16 @@ em { font-style: italic; color: var(--gold); }
 .feature:first-child h3 { color: #fff; font: 700 clamp(1.7rem, 3vw, 2.4rem)/1.1 var(--serif); letter-spacing: -.02em; margin-top: 40px; }
 .feature:first-child p { color: var(--on-dark-soft); font-size: 1.08rem; max-width: 52ch; }
 .feature:first-child strong { color: #fff; }
+
+@media (hover: hover) and (pointer: fine) {
+  .feature { position: relative; isolation: isolate; }
+  .feature::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(201, 164, 92, .16), transparent 60%);
+    transition: opacity 300ms ease;
+  }
+  .feature:hover::after { opacity: 1; }
+}
 
 /* Volume */
 .volume {
@@ -432,10 +468,15 @@ em { font-style: italic; color: var(--gold); }
 .final small { display: block; margin-top: 20px; color: var(--on-dark-soft); font-size: .9rem; }
 
 /* Rodapé */
-footer { background: var(--navy-deep); color: var(--on-dark-soft); padding: 56px 0 110px; font-size: .9rem; }
+footer { background: var(--navy-deep); color: var(--on-dark-soft); padding: 56px 0 110px; overflow: hidden; font-size: .9rem; }
 .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: flex-start; }
 footer a { color: var(--on-dark); text-decoration: none; transition: color var(--dur-hover) ease; }
 footer a:hover { color: var(--gold-soft); }
+.footer-mark {
+  font: 700 clamp(4rem, 19vw, 17rem)/.8 var(--serif); letter-spacing: -.05em; text-align: center;
+  color: transparent; -webkit-text-stroke: 1px rgba(201, 164, 92, .35); margin: 56px 0 48px; user-select: none; white-space: nowrap;
+}
+.footer-mark span { -webkit-text-stroke-color: rgba(201, 164, 92, .6); font-style: italic; }
 .legal { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line-dark); font-size: .82rem; line-height: 1.6; }
 
 /* WhatsApp flutuante: aparece depois do hero */
@@ -462,7 +503,10 @@ footer a:hover { color: var(--gold-soft); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal-on .reveal, .reveal-on .reveal.is-visible { transform: none; transition: opacity 300ms ease 0ms, background-color var(--dur-hover) ease 0ms; }
-  .reveal-on .hero-copy > * { animation-name: fade; animation-duration: 300ms; animation-delay: 0ms; }
+  .reveal-on .hero-title .line > span { animation: none; }
+  .reveal-on .hero-row { animation-name: fade; animation-duration: 300ms; animation-delay: 0ms; }
+  .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; row-gap: 14px; }
+  .marquee-track > :nth-child(n+19) { display: none; }
   .js .site-nav.is-open { animation-name: fade; }
   .mock-status.is-working::before { animation: none; }
   .btn:active, .wa-float:active { transform: none; }
@@ -471,6 +515,8 @@ footer a:hover { color: var(--gold-soft); }
 
 /* Responsivo */
 @media (max-width: 1000px) {
+  .hero-row { grid-template-columns: 1fr; align-items: start; }
+  .timeline li { grid-template-columns: 1fr; gap: 14px; padding: 28px; }
   .hero-grid, .volume-grid, .founder-grid, .equipe-grid { grid-template-columns: 1fr; }
   .equipe-grid .section-head { position: static; }
   .features { grid-template-columns: repeat(2, 1fr); }
@@ -493,10 +539,10 @@ footer a:hover { color: var(--gold-soft); }
   .stat, .stat + .stat { padding: 18px 0; border-left: 0; border-bottom: 1px solid var(--line-dark); }
   .cta-row .btn { width: 100%; }
   .btn--lg { width: 100%; padding: 16px 20px; }
-  .timeline::before, .timeline::after { left: 25px; }
-  .timeline li { grid-template-columns: 52px 1fr; gap: 14px; }
-  .time { width: 52px; height: 52px; font-size: .88rem; box-shadow: 0 0 0 4px var(--ivory); }
-  .tl-card { padding: 18px 20px; }
+  .timeline li { top: calc(84px + var(--i, 0) * 10px); padding: 24px 22px; border-radius: 20px; margin-bottom: 18px; }
+  .time { font-size: 2.6rem; }
+  .hero-title .line + .line { padding-left: 0; }
+  .marquee { padding: 18px 0; }
   .agent { padding: 24px 0; margin: 0; grid-template-columns: 44px 1fr; column-gap: 16px; }
   .agent::after { left: 0; right: 0; }
   .agent .ic { width: 44px; height: 44px; }
@@ -513,6 +559,12 @@ h1, h2, h3, .stat b, .pillar-num, .step::before, .avatar, .time { font-variant-n
 
 .section--light .eyebrow, .section--paper .eyebrow { color: var(--gold-ink); }
 .section--light :focus-visible, .section--paper :focus-visible { outline-color: var(--navy); }
+
+/* Palco largo: itens do agente em duas colunas no desktop */
+@media (min-width: 760px) {
+  .hero-stage .mock-body { grid-template-columns: 1fr 1fr; gap: 14px; padding: 28px 28px 30px; }
+  .hero-stage .mock-item { padding: 18px; }
+}
 
 </style>
   <script type="application/ld+json">
@@ -579,22 +631,25 @@ h1, h2, h3, .stat b, .pillar-num, .step::before, .avatar, .time { font-variant-n
 
 <!-- 1. HERO -->
 <section id="topo" class="hero">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <span class="badge"><span class="pulse" aria-hidden="true"></span>Implantações agendadas por ordem de contato</span>
-      <h1>Seu escritório inteiro trabalhando <em>por você.</em></h1>
+  <div class="container hero-top">
+    <span class="badge"><span class="pulse" aria-hidden="true"></span>Implantações agendadas por ordem de contato</span>
+    <h1 class="hero-title"><span class="line"><span>Seu escritório inteiro</span></span> <span class="line"><span>trabalhando <em>por você.</em></span></span></h1>
+    <div class="hero-row">
       <p class="hero-sub">A JurisLab monta no Claude uma <strong>equipe de agentes jurídicos treinada no seu estilo</strong>. Ela lê intimações, controla prazos, redige e revisa peças, calcula, cobra e cria conteúdo. <strong>Você revisa, decide e assina.</strong></p>
-      <div class="cta-row">
+      <div class="hero-actions">
+        <div class="cta-row">
         <a class="btn btn--primary btn--lg" href="https://wa.me/5579991227741?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20conhecer%20a%20JurisLab." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Quero falar com a JurisLab agora</a>
         <a class="btn btn--ghost btn--lg" href="#um-dia">Ver como funciona</a>
       </div>
-      <ul class="trust">
+        <ul class="trust">
         <li><svg aria-hidden="true"><use href="#i-award"/></svg>Criada por advogado</li>
         <li><svg aria-hidden="true"><use href="#i-check"/></svg>Prompts testados e validados</li>
         <li><svg aria-hidden="true"><use href="#i-pen"/></svg>Padrão testado com +200 petições do fundador</li>
       </ul>
+      </div>
     </div>
-
+  </div>
+  <div class="container hero-stage">
     <div class="mock" aria-label="Exemplo ilustrativo da JurisLab trabalhando" role="img">
       <div class="mock-bar"><i></i><i></i><i></i><b>JurisLab, agente de gestão</b><span class="mock-status">Aguardando sua revisão</span></div>
       <div class="mock-body">
@@ -607,6 +662,13 @@ h1, h2, h3, .stat b, .pillar-num, .step::before, .avatar, .time { font-variant-n
     </div>
   </div>
 </section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Intimações</span><i></i><span>Prazos</span><i></i><span>Petições no seu estilo</span><i></i><span>Revisão independente</span><i></i><span>Jurisprudência</span><i></i><span>Cálculos</span><i></i><span>Audiências</span><i></i><span>Honorários</span><i></i><span>Marketing jurídico</span><i></i>
+    <span>Intimações</span><i></i><span>Prazos</span><i></i><span>Petições no seu estilo</span><i></i><span>Revisão independente</span><i></i><span>Jurisprudência</span><i></i><span>Cálculos</span><i></i><span>Audiências</span><i></i><span>Honorários</span><i></i><span>Marketing jurídico</span><i></i>
+  </div>
+</div>
 
 <!-- 2. DOR -->
 <section id="dor" class="section section--light">
@@ -624,7 +686,7 @@ h1, h2, h3, .stat b, .pillar-num, .step::before, .avatar, .time { font-variant-n
       <li class="pain reveal"><span class="n" aria-hidden="true">05</span><p>Correr atrás de cliente que atrasou a parcela dos honorários.</p></li>
       <li class="pain reveal"><span class="n" aria-hidden="true">06</span><p>Saber que precisa aparecer no Instagram e nunca ter tempo para isso.</p></li>
     </ol>
-    <p class="pain-close reveal">Você tem competência de sobra. <em>O que falta é equipe.</em></p>
+    <p class="pain-close reveal" data-words>Você tem competência de sobra. <em>O que falta é equipe.</em></p>
   </div>
 </section>
 
@@ -767,7 +829,7 @@ h1, h2, h3, .stat b, .pillar-num, .step::before, .avatar, .time { font-variant-n
       <p>A JurisLab foi criada por <strong>Yuri Nascimento Costa, advogado</strong>, a partir da estrutura que ele montou para o próprio escritório, o <strong>Menezes Lima Nascimento Advogados</strong>.</p>
       <p>Cada agente e cada prompt foram usados na rotina diária, com intimações, prazos e peças protocoladas, e só entraram na JurisLab depois de testados e validados. Você recebe o que já funciona no dia a dia de quem advoga.</p>
       <div class="stats">
-        <div class="stat"><b>+200</b><span>petições do fundador na base do padrão de escrita</span></div>
+        <div class="stat"><b data-count="200">+200</b><span>petições do fundador na base do padrão de escrita</span></div>
         <div class="stat"><b>4 áreas</b><span>previdenciário, cível, penal e pré-atendimento trabalhista</span></div>
         <div class="stat"><b>Validados</b><span>prompts testados na rotina real do escritório</span></div>
       </div>
@@ -850,6 +912,7 @@ h1, h2, h3, .stat b, .pillar-num, .step::before, .avatar, .time { font-variant-n
         <a href="https://wa.me/5579991227741?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20conhecer%20a%20JurisLab." target="_blank" rel="noopener">WhatsApp (79) 99122-7741</a>
       </div>
     </div>
+    <div class="footer-mark" aria-hidden="true">Juris<span>Lab</span></div>
     <div class="legal">
       <p style="margin:0 0 6px">© <span id="ano">2026</span> JurisLab. Todos os direitos reservados.</p>
       <p style="margin:0">Claude é marca da Anthropic. A JurisLab não é afiliada à Anthropic. A JurisLab presta serviços de implantação e treinamento de ferramentas de inteligência artificial e não presta serviços advocatícios.</p>
@@ -887,7 +950,7 @@ h1, h2, h3, .stat b, .pillar-num, .step::before, .avatar, .time { font-variant-n
     items.forEach(function (el) { io.observe(el); });
   }
 
-  // Demonstração do hero: o agente trabalha uma vez e para no estado final
+  // Demonstração do hero: o agente trabalha uma vez, quando o cartão entra na tela
   var mock = document.querySelector('.mock');
   var status = document.querySelector('.mock-status');
   if (mock && status && !reduce) {
@@ -896,13 +959,79 @@ h1, h2, h3, .stat b, .pillar-num, .step::before, .avatar, .time { font-variant-n
     mock.classList.add('demo-on');
     status.textContent = 'Trabalhando';
     status.classList.add('is-working');
-    steps.forEach(function (el, i) {
-      setTimeout(function () { el.classList.add('is-in'); }, 450 + i * 340);
+    var play = function () {
+      steps.forEach(function (el, i) {
+        setTimeout(function () { el.classList.add('is-in'); }, 300 + i * 340);
+      });
+      setTimeout(function () {
+        status.textContent = final;
+        status.classList.remove('is-working');
+      }, 300 + steps.length * 340 + 150);
+    };
+    if (hasIO) {
+      var mo = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { mo.disconnect(); play(); }
+      }, { threshold: 0.35 });
+      mo.observe(mock);
+    } else { play(); }
+  }
+
+  // Linha do tempo: cada cartão para um pouco abaixo do anterior
+  document.querySelectorAll('.timeline li').forEach(function (li, i) { li.style.setProperty('--i', i); });
+
+  // Frase final das dores: as palavras acendem com a rolagem
+  var phrase = document.querySelector('[data-words]');
+  var canScrollAnim = window.CSS && CSS.supports && CSS.supports('view-timeline-name: --a');
+  if (phrase && canScrollAnim && !reduce) {
+    var wi = 0;
+    var split = function (node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var w = document.createElement('span');
+            w.className = 'w'; w.textContent = part; w.style.setProperty('--wi', wi++);
+            frag.appendChild(w);
+          });
+          node.replaceChild(frag, n);
+        } else if (n.nodeType === 1) { split(n); }
+      });
+    };
+    split(phrase);
+    root.classList.add('words-on');
+  }
+
+  // Números que contam ao aparecer
+  if (hasIO && !reduce) {
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      var co = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        co.disconnect();
+        var t0 = performance.now(), dur = 1100;
+        var tick = function (now) {
+          var p = Math.min((now - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 4);
+          el.textContent = '+' + Math.round(target * eased);
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }, { threshold: 0.6 });
+      co.observe(el);
     });
-    setTimeout(function () {
-      status.textContent = final;
-      status.classList.remove('is-working');
-    }, 450 + steps.length * 340 + 150);
+  }
+
+  // Luz que segue o mouse nos diferenciais (só com mouse)
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.feature').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
   }
 
   // Cabeçalho transparente no topo, sólido ao rolar

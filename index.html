@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -82,22 +82,25 @@
 
 <!-- 1. HERO -->
 <section id="topo" class="hero">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <span class="badge"><span class="pulse" aria-hidden="true"></span>Implantações agendadas por ordem de contato</span>
-      <h1>Seu escritório inteiro trabalhando <em>por você.</em></h1>
+  <div class="container hero-top">
+    <span class="badge"><span class="pulse" aria-hidden="true"></span>Implantações agendadas por ordem de contato</span>
+    <h1 class="hero-title"><span class="line"><span>Seu escritório inteiro</span></span> <span class="line"><span>trabalhando <em>por você.</em></span></span></h1>
+    <div class="hero-row">
       <p class="hero-sub">A JurisLab monta no Claude uma <strong>equipe de agentes jurídicos treinada no seu estilo</strong>. Ela lê intimações, controla prazos, redige e revisa peças, calcula, cobra e cria conteúdo. <strong>Você revisa, decide e assina.</strong></p>
-      <div class="cta-row">
+      <div class="hero-actions">
+        <div class="cta-row">
         <a class="btn btn--primary btn--lg" href="https://wa.me/5579991227741?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20conhecer%20a%20JurisLab." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Quero falar com a JurisLab agora</a>
         <a class="btn btn--ghost btn--lg" href="#um-dia">Ver como funciona</a>
       </div>
-      <ul class="trust">
+        <ul class="trust">
         <li><svg aria-hidden="true"><use href="#i-award"/></svg>Criada por advogado</li>
         <li><svg aria-hidden="true"><use href="#i-check"/></svg>Prompts testados e validados</li>
         <li><svg aria-hidden="true"><use href="#i-pen"/></svg>Padrão testado com +200 petições do fundador</li>
       </ul>
+      </div>
     </div>
-
+  </div>
+  <div class="container hero-stage">
     <div class="mock" aria-label="Exemplo ilustrativo da JurisLab trabalhando" role="img">
       <div class="mock-bar"><i></i><i></i><i></i><b>JurisLab, agente de gestão</b><span class="mock-status">Aguardando sua revisão</span></div>
       <div class="mock-body">
@@ -110,6 +113,13 @@
     </div>
   </div>
 </section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Intimações</span><i></i><span>Prazos</span><i></i><span>Petições no seu estilo</span><i></i><span>Revisão independente</span><i></i><span>Jurisprudência</span><i></i><span>Cálculos</span><i></i><span>Audiências</span><i></i><span>Honorários</span><i></i><span>Marketing jurídico</span><i></i>
+    <span>Intimações</span><i></i><span>Prazos</span><i></i><span>Petições no seu estilo</span><i></i><span>Revisão independente</span><i></i><span>Jurisprudência</span><i></i><span>Cálculos</span><i></i><span>Audiências</span><i></i><span>Honorários</span><i></i><span>Marketing jurídico</span><i></i>
+  </div>
+</div>
 
 <!-- 2. DOR -->
 <section id="dor" class="section section--light">
@@ -127,7 +137,7 @@
       <li class="pain reveal"><span class="n" aria-hidden="true">05</span><p>Correr atrás de cliente que atrasou a parcela dos honorários.</p></li>
       <li class="pain reveal"><span class="n" aria-hidden="true">06</span><p>Saber que precisa aparecer no Instagram e nunca ter tempo para isso.</p></li>
     </ol>
-    <p class="pain-close reveal">Você tem competência de sobra. <em>O que falta é equipe.</em></p>
+    <p class="pain-close reveal" data-words>Você tem competência de sobra. <em>O que falta é equipe.</em></p>
   </div>
 </section>
 
@@ -270,7 +280,7 @@
       <p>A JurisLab foi criada por <strong>Yuri Nascimento Costa, advogado</strong>, a partir da estrutura que ele montou para o próprio escritório, o <strong>Menezes Lima Nascimento Advogados</strong>.</p>
       <p>Cada agente e cada prompt foram usados na rotina diária, com intimações, prazos e peças protocoladas, e só entraram na JurisLab depois de testados e validados. Você recebe o que já funciona no dia a dia de quem advoga.</p>
       <div class="stats">
-        <div class="stat"><b>+200</b><span>petições do fundador na base do padrão de escrita</span></div>
+        <div class="stat"><b data-count="200">+200</b><span>petições do fundador na base do padrão de escrita</span></div>
         <div class="stat"><b>4 áreas</b><span>previdenciário, cível, penal e pré-atendimento trabalhista</span></div>
         <div class="stat"><b>Validados</b><span>prompts testados na rotina real do escritório</span></div>
       </div>
@@ -353,6 +363,7 @@
         <a href="https://wa.me/5579991227741?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20conhecer%20a%20JurisLab." target="_blank" rel="noopener">WhatsApp (79) 99122-7741</a>
       </div>
     </div>
+    <div class="footer-mark" aria-hidden="true">Juris<span>Lab</span></div>
     <div class="legal">
       <p style="margin:0 0 6px">© <span id="ano">2026</span> JurisLab. Todos os direitos reservados.</p>
       <p style="margin:0">Claude é marca da Anthropic. A JurisLab não é afiliada à Anthropic. A JurisLab presta serviços de implantação e treinamento de ferramentas de inteligência artificial e não presta serviços advocatícios.</p>
@@ -362,6 +373,6 @@
 
 <a class="wa-float" href="https://wa.me/5579991227741?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20conhecer%20a%20JurisLab." target="_blank" rel="noopener" aria-label="Falar com a JurisLab no WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
 
-<script src="script.js"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>

@@ -25,7 +25,7 @@
     items.forEach(function (el) { io.observe(el); });
   }
 
-  // Demonstração do hero: o agente trabalha uma vez e para no estado final
+  // Demonstração do hero: o agente trabalha uma vez, quando o cartão entra na tela
   var mock = document.querySelector('.mock');
   var status = document.querySelector('.mock-status');
   if (mock && status && !reduce) {
@@ -34,13 +34,79 @@
     mock.classList.add('demo-on');
     status.textContent = 'Trabalhando';
     status.classList.add('is-working');
-    steps.forEach(function (el, i) {
-      setTimeout(function () { el.classList.add('is-in'); }, 450 + i * 340);
+    var play = function () {
+      steps.forEach(function (el, i) {
+        setTimeout(function () { el.classList.add('is-in'); }, 300 + i * 340);
+      });
+      setTimeout(function () {
+        status.textContent = final;
+        status.classList.remove('is-working');
+      }, 300 + steps.length * 340 + 150);
+    };
+    if (hasIO) {
+      var mo = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { mo.disconnect(); play(); }
+      }, { threshold: 0.35 });
+      mo.observe(mock);
+    } else { play(); }
+  }
+
+  // Linha do tempo: cada cartão para um pouco abaixo do anterior
+  document.querySelectorAll('.timeline li').forEach(function (li, i) { li.style.setProperty('--i', i); });
+
+  // Frase final das dores: as palavras acendem com a rolagem
+  var phrase = document.querySelector('[data-words]');
+  var canScrollAnim = window.CSS && CSS.supports && CSS.supports('view-timeline-name: --a');
+  if (phrase && canScrollAnim && !reduce) {
+    var wi = 0;
+    var split = function (node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var w = document.createElement('span');
+            w.className = 'w'; w.textContent = part; w.style.setProperty('--wi', wi++);
+            frag.appendChild(w);
+          });
+          node.replaceChild(frag, n);
+        } else if (n.nodeType === 1) { split(n); }
+      });
+    };
+    split(phrase);
+    root.classList.add('words-on');
+  }
+
+  // Números que contam ao aparecer
+  if (hasIO && !reduce) {
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      var co = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        co.disconnect();
+        var t0 = performance.now(), dur = 1100;
+        var tick = function (now) {
+          var p = Math.min((now - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 4);
+          el.textContent = '+' + Math.round(target * eased);
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }, { threshold: 0.6 });
+      co.observe(el);
     });
-    setTimeout(function () {
-      status.textContent = final;
-      status.classList.remove('is-working');
-    }, 450 + steps.length * 340 + 150);
+  }
+
+  // Luz que segue o mouse nos diferenciais (só com mouse)
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.feature').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
   }
 
   // Cabeçalho transparente no topo, sólido ao rolar

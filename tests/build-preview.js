@@ -10,9 +10,9 @@ const js = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 const head = html.match(/<head>([\s\S]*?)<\/head>/)[1]
   .replace(/<meta charset="utf-8">\s*/, '')
   .replace(/<meta name="viewport"[^>]*>\s*/, '')
-  .replace('<link rel="stylesheet" href="styles.css">', () => `<style>\n${css}\n</style>`);
+  .replace(/<link rel="stylesheet" href="styles.css[^"]*">/, () => `<style>\n${css}\n</style>`);
 const body = html.match(/<body>([\s\S]*?)<\/body>/)[1]
-  .replace('<script src="script.js"></script>', () => `<script>\n${js}\n</script>`);
+  .replace(/<script src="script.js[^"]*"><\/script>/, () => `<script>\n${js}\n</script>`);
 
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), head.trim() + '\n' + body.trim() + '\n');
