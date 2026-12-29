@@ -80,8 +80,38 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
       check(!/lista de espera|vagas/i.test(body), 'ainda fala em lista de espera ou vagas');
       check(!/\b13\b/.test(body), 'ainda cita 13 agentes');
       check(/prompts/i.test(body) && /testados/i.test(body) && /validados/i.test(body), 'falta a mensagem dos prompts testados e validados');
+      // Redesign: botões na cor da marca, contraste, sem transition: all
+      check(await page.$$eval('.btn--wa', e => e.length) === 0, 'ainda há botões .btn--wa (verde) fora do flutuante');
+      const btnContrast = await page.evaluate(() => {
+        const lum = c => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+        return [...document.querySelectorAll('.btn--primary')].map(b => ratio(getComputedStyle(b).color, getComputedStyle(b).backgroundColor)).filter(r => r < 4.5).map(r => r.toFixed(2));
+      });
+      check(await page.$$eval('.btn--primary', e => e.length) >= 6, 'faltam botões .btn--primary');
+      check(btnContrast.length === 0, 'botão primário com contraste baixo: ' + btnContrast.join(', '));
+      const badTransitions = await page.evaluate(() => {
+        const out = [];
+        const walk = rules => { for (const r of rules) { if (r.cssRules) walk(r.cssRules); if (r.style) { const t = r.style.transition || r.style.transitionProperty || ''; if (/\ball\b/.test(t) || /\bease-in\b(?!-)/.test(t)) out.push(r.selectorText); } } };
+        for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} }
+        return out;
+      });
+      check(badTransitions.length === 0, 'transition com all ou ease-in: ' + badTransitions.join(', '));
+      check(await page.$eval('#equipe .section-head', e => getComputedStyle(e).position) !== 'sticky', '[390px] cabeçalho dos agentes não deveria ser sticky no celular');
+      check(await page.$eval('.pain', e => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'dores ainda em cartões brancos');
+      // Demonstração do hero termina no estado final
+      await page.waitForTimeout(2600);
+      const status = await page.$eval('.mock-status', e => e.textContent).catch(() => '');
+      check(/Aguardando sua revisão/.test(status), 'hero: status final não é "Aguardando sua revisão": ' + status);
+      const itemsOpacity = await page.$$eval('.mock-item', els => els.map(e => getComputedStyle(e).opacity));
+      check(itemsOpacity.length === 4 && itemsOpacity.every(o => o === '1'), 'hero: itens do agente não ficaram visíveis');
       const dashLine = await page.evaluate(() => getComputedStyle(document.querySelector('.eyebrow'), '::before').content);
       check(dashLine === 'none' || dashLine === 'normal', 'eyebrow ainda desenha um traço antes do texto');
+    }
+
+    if (width === 1440) {
+      check(await page.$eval('#equipe .section-head', e => getComputedStyle(e).position) === 'sticky', '[1440px] cabeçalho dos agentes deveria ser sticky');
+      const [w1, w2] = await page.$$eval('.features > *', els => els.slice(0, 2).map(e => e.getBoundingClientRect().width));
+      check(w1 > w2 * 1.5, '[1440px] primeiro diferencial deveria ocupar célula dupla');
     }
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -104,9 +134,21 @@ const check = (ok, msg) => { if (!ok) failures.push(msg); };
   check(h1 && await h1.isVisible(), 'sem JS: h1 invisível');
   const hidden = await p.$$eval('.reveal', els => els.filter(e => getComputedStyle(e).opacity === '0').length);
   check(hidden === 0, `sem JS: ${hidden} elementos .reveal invisíveis`);
+  const mockHidden = await p.$$eval('.mock-item', els => els.filter(e => getComputedStyle(e).opacity !== '1').length);
+  check(mockHidden === 0, `sem JS: ${mockHidden} itens do hero invisíveis`);
   const navLink = await p.$('#site-nav a[href="#faq"]');
   check(navLink && await navLink.isVisible(), 'sem JS: menu inacessível no celular');
   await ctx.close();
+
+  // Movimento reduzido: sem deslocamento e sem espera
+  const rctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+  const rp = await rctx.newPage();
+  await rp.goto(URL); await rp.waitForTimeout(150);
+  const moved = await rp.$$eval('.reveal, .mock-item', els => els.filter(e => getComputedStyle(e).transform !== 'none').length);
+  check(moved === 0, `movimento reduzido: ${moved} elementos ainda deslocados`);
+  const rstatus = await rp.$eval('.mock-status', e => e.textContent).catch(() => '');
+  check(/Aguardando sua revisão/.test(rstatus), 'movimento reduzido: hero não mostra o estado final de imediato');
+  await rctx.close();
   await browser.close();
 
   if (failures.length) { console.log('FAIL\n- ' + failures.join('\n- ')); process.exit(1); }
