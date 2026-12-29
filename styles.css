@@ -485,6 +485,16 @@ footer { background: var(--navy-deep); color: var(--on-dark-soft); padding: 56px
 .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: flex-start; }
 footer a { color: var(--on-dark); text-decoration: none; transition: color var(--dur-hover) ease; }
 footer a:hover { color: var(--gold-soft); }
+.footer-ig { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; }
+.footer-grid > div:last-child { display: flex; flex-direction: column; align-items: flex-start; }
+.footer-ig svg { width: 18px; height: 18px; }
+.final-actions { justify-content: center; }
+.final .btn--ghost { color: var(--navy); border-color: rgba(20, 27, 43, .35); }
+.final .btn--ghost svg { width: 20px; height: 20px; }
+@media (hover: hover) and (pointer: fine) {
+  .final .btn--ghost:hover { border-color: var(--navy); background: rgba(20, 27, 43, .06); color: var(--navy); }
+  .footer-ig:hover { border-color: var(--orange); }
+}
 .footer-mark {
   font: 700 clamp(4rem, 19vw, 17rem)/.8 var(--serif); letter-spacing: -.05em; text-align: center;
   color: transparent; -webkit-text-stroke: 1px rgba(241, 86, 18, .35); margin: 56px 0 48px; user-select: none; white-space: nowrap;
