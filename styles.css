@@ -202,13 +202,6 @@ em { font-style: normal; color: var(--orange); }
 .hero-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: start; padding-top: clamp(24px, 3vw, 36px); border-top: 1px solid rgba(20, 27, 43, .22); }
 .hero-sub { font-size: clamp(1.04rem, 1.4vw, 1.2rem); color: var(--navy); max-width: 560px; margin: 0; }
 .hero-sub strong { color: var(--navy); font-weight: 700; }
-.badge {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 7px 15px 7px 12px; border-radius: 999px;
-  border: 1px solid rgba(20, 27, 43, .2); background: rgba(255, 255, 255, .16);
-  color: var(--navy); font-size: .85rem; font-weight: 500; margin-bottom: clamp(28px, 4vw, 44px);
-}
-.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 4px rgba(20, 27, 43, .14); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 22px; }
 .trust { display: flex; flex-wrap: wrap; gap: 10px 24px; list-style: none; padding: 0; margin: 0; font-size: .86rem; color: var(--navy); }
 .trust li { display: inline-flex; align-items: center; gap: 8px; }
@@ -231,7 +224,6 @@ em { font-style: normal; color: var(--orange); }
 /* Entrada do título: cada linha sobe por trás de uma máscara */
 .reveal-on .hero-title .line > span { animation: line-up 1000ms var(--ease-out) both; }
 .reveal-on .hero-title .line + .line > span { animation-delay: 110ms; }
-.reveal-on .hero .badge { animation: fade 600ms ease both; }
 .reveal-on .hero-row { animation: rise 900ms var(--ease-out) 320ms both; }
 @keyframes line-up { from { transform: translateY(105%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
@@ -579,7 +571,6 @@ footer a:hover { color: var(--gold-soft); }
 }
 @media (max-width: 720px) {
   body { font-size: 16px; }
-  .badge { font-size: .78rem; padding: 6px 12px 6px 10px; }
   .container { padding: 0 20px; }
   .pillars, .features, .steps, .fit, .pain-list { grid-template-columns: 1fr; }
   .pillar:not(:last-child) .pillar-head::before, .pillar:not(:last-child) .pillar-head::after { display: none; }
